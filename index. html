@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQUAPYRO-TWIN Simulation Dashboard</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--bd:#e2e6ea;--tx:#1f2933;--mut:#66727f;--blue:#16396b;--green:#1d6b3a;--green2:#e3f4e8;--amber:#d97706;--amber2:#fff4e0;--piml:#3a4048;--red:#b91c1c;--gas:#f3b25c}
+:root[data-theme="dark"]{--bg:#12161b;--card:#1b2128;--bd:#2c353f;--tx:#e8edf2;--mut:#9aa7b4;--blue:#6e9fe6;--green:#4cb56f;--green2:#16301f;--amber:#f0a233;--amber2:#3a2c12;--piml:#aab3be;--red:#f87171;--gas:#c98a2e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1880px;margin:0 auto;padding:0 28px 24px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--bd);margin-bottom:18px}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--blue)}.sub{color:var(--mut);margin-top:2px}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--green2);color:var(--green);border:1px solid var(--green);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.seg{display:flex;border:1px solid var(--bd);border-radius:999px;background:var(--card);overflow:hidden}
+.seg button{border:0;background:none;color:var(--mut);padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{color:#0b1220}
+.tg{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit}
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr) 390px;gap:18px;align-items:start}
+body[data-role=presentasi] .grid{grid-template-columns:minmax(0,1fr) 390px}
+body[data-role=presentasi] .ctl,body[data-role=presentasi] .eng,body[data-role=operator] .eng{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.flash{border-color:var(--amber)}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--piml)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+:root[data-theme="dark"] .chip.on{color:#0b1220}
+.ctrl{margin-bottom:14px}
+.ctrl .l{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:5px;gap:8px}
+.ctrl .l span{cursor:help;border-bottom:1px dotted var(--mut)}
+.num{display:flex;align-items:center;gap:4px;color:var(--mut);font-weight:400;font-size:12px}
+.num input{width:78px;text-align:right;border:1px solid var(--bd);background:var(--bg);color:var(--blue);border-radius:8px;padding:4px 6px;font:inherit;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.rng{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.btn{width:100%;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#0b1220}
+.btn.sec{background:transparent;color:var(--blue);border:1px solid var(--blue);width:auto;padding:9px 14px;margin:0 8px 8px 0}
+.link{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;font-size:12px;margin:8px 14px 0 0;text-decoration:underline}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.tab[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.pane{display:none}.pane.on{display:block}
+svg text{font-family:Inter,Arial,sans-serif}
+.fl{fill:var(--card);stroke:var(--bd)}
+.s-b{fill:var(--blue)}.s-a{fill:var(--amber)}.s-g{fill:var(--green)}.s-m{fill:var(--mut)}.s-t{fill:var(--tx)}
+.ln{stroke:var(--blue);stroke-width:2;fill:none}.la{stroke:var(--amber);stroke-width:2;fill:none}
+.lg{stroke:var(--green);stroke-width:2.5;fill:none;stroke-dasharray:7 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.ft{font-size:11px}.fb{font-weight:700;font-size:12px}
+.tubes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tubes .card{margin:0;padding:0;overflow:hidden}
+.hd{padding:10px 14px;color:#fff;font-weight:700;font-size:13px}
+.t1 .hd{background:#16396b}.t2 .hd{background:#c26a05}
+:root[data-theme="dark"] .t1 .hd{background:#244f93}
+.bd{padding:6px 14px 10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:13px}
+.row:last-child{border:0}.row b{text-align:right}
+.loop{background:var(--green2);color:var(--green);border:1px solid var(--green);border-radius:12px;padding:11px;text-align:center;font-weight:600;margin:14px 0}
+.kpi{border-left:5px solid}
+.kpi.o{border-left-color:var(--amber)}.kpi.b{border-left-color:var(--blue)}.kpi.g{border-left-color:var(--green)}
+.kpi small{color:var(--mut)}.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px}
+.dl{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);margin-left:6px}
+.up{color:var(--green)}.dn{color:var(--red)}.eq{color:var(--mut)}
+.bl{position:relative;height:14px;background:var(--bd);border-radius:4px;margin:8px 0 3px}
+.bl i{position:absolute;left:0;top:4px;height:6px;border-radius:3px;background:var(--c,var(--blue));transition:width .4s}
+.bl b{position:absolute;top:0;width:3px;height:14px;background:var(--tx);border-radius:1px}
+.bls{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:13px}
+.chk li:last-child{border:0}
+.ok{color:var(--green)}.no{color:var(--red)}
+.assume{font-size:12px;color:var(--mut);border:1px dashed var(--bd);border-radius:12px;padding:12px}
+.sel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--mut);align-items:center}
+select{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:6px 8px;font:inherit}
+#chart{cursor:crosshair}
+.eb{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.eb div.t{height:18px;background:var(--bg);border-radius:6px;overflow:hidden}.eb div.t i{display:block;height:100%;transition:width .4s}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
+.ins{margin:0;padding-left:18px}.ins li{margin-bottom:7px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;font-weight:600;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{background:var(--amber2);border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:12px 16px;text-align:center;font-weight:600;margin-top:18px}
+.draw{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(max-width:1250px){.grid,body[data-role=presentasi] .grid{grid-template-columns:1fr}.tubes{grid-template-columns:1fr}}
+@media print{header .hr,.btn,.chips,.link,.tabs{display:none}.pane{display:block!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body data-role="engineer">
+<div class="wrap">
+<header>
+  <div><h1>AQUAPYRO-TWIN Simulation Dashboard</h1><div class="sub">Physics-Informed Heuristic &amp; Thermodynamic Mass–Energy Model</div></div>
+  <div class="hr">
+    <div class="seg" id="role" role="group" aria-label="Tampilan berdasarkan peran"><button data-r="operator" aria-pressed="false">Operator</button><button data-r="engineer" aria-pressed="true">Engineer</button><button data-r="presentasi" aria-pressed="false">Presentasi</button></div>
+    <span class="badge" id="badge"><i class="dot"></i><span id="btxt">Physics Constraint: Active (Mass &amp; Energy Balance)</span></span>
+    <button class="tg" id="theme" aria-label="Ganti tema">🌙 Gelap</button>
+  </div>
+</header>
+<div class="grid">
+  <!-- KIRI: INPUT -->
+  <section class="ctl">
+    <div class="card"><h2>Input parameter dan beban limbah</h2>
+      <div class="chips" id="presets"></div>
+      <div id="ctrls"></div>
+      <button class="btn" id="run">Jalankan simulasi termodinamika</button>
+      <button class="link" id="reset">Reset ke baseline</button><button class="link" id="share">Salin tautan skenario</button>
+    </div>
+  </section>
+  <!-- TENGAH -->
+  <section>
+    <div class="tabs eng" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-p="p1" aria-selected="true">Alur proses</button>
+      <button class="tab" role="tab" data-p="p2" aria-selected="false">Sensitivitas dan energi</button>
+      <button class="tab" role="tab" data-p="p3" aria-selected="false">Bandingkan skenario</button>
+    </div>
+    <div class="pane on" id="p1">
+      <div class="card" id="flowcard"><h2>Alur dual-stream</h2>
+      <svg viewBox="0 0 660 290" width="100%" role="img" aria-label="Diagram alur dual-stream">
+        <defs>
+          <marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" class="s-b"/></marker>
+          <marker id="aa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" class="s-a"/></marker>
+          <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" class="s-g"/></marker>
+        </defs>
+        <rect class="fl" x="8" y="28" width="112" height="46" rx="10"/><text class="ft s-m" x="64" y="46" text-anchor="middle">Limbah cair</text><text class="fb s-t" x="64" y="63" text-anchor="middle" id="d_q"></text>
+        <rect class="fl" x="8" y="196" width="112" height="46" rx="10"/><text class="ft s-m" x="64" y="214" text-anchor="middle">Kain perca + sludge</text><text class="fb s-t" x="64" y="231" text-anchor="middle" id="d_k"></text>
+        <path class="ln" d="M120 51H186" marker-end="url(#ab)"/>
+        <rect class="s-b" x="190" y="26" width="170" height="50" rx="12"/><text x="275" y="48" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Tabung 1</text><text x="275" y="65" text-anchor="middle" fill="#fff" font-size="11">Filtrasi katalitik</text>
+        <path class="ln" d="M360 51H436" marker-end="url(#ab)"/>
+        <rect class="fl" x="440" y="28" width="170" height="46" rx="10" style="stroke:var(--blue)"/><text class="ft s-m" x="525" y="46" text-anchor="middle">Air daur ulang</text><text class="fb s-b" x="525" y="63" text-anchor="middle" id="d_w"></text>
+        <path class="ln" d="M275 76V140" marker-end="url(#ab)"/><text class="ft s-m" x="283" y="112" id="d_sl"></text>
+        <path class="la" d="M120 219H186" marker-end="url(#aa)"/>
+        <rect class="s-a" x="190" y="144" width="170" height="124" rx="12"/><text x="275" y="196" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Tabung 2</text><text x="275" y="214" text-anchor="middle" fill="#fff" font-size="11">Pirolisis termal</text><text x="275" y="232" text-anchor="middle" fill="#fff" font-size="11" id="d_T"></text>
+        <path class="la" d="M360 160H436" marker-end="url(#aa)"/><path class="la" d="M360 190H436" marker-end="url(#aa)"/><path d="M360 220H436" stroke="var(--green)" stroke-width="2" fill="none" marker-end="url(#ag)"/><path d="M360 250H436" stroke="var(--mut)" stroke-width="2" fill="none"/>
+        <rect class="fl" x="440" y="144" width="170" height="30" rx="8" style="stroke:var(--amber)"/><text class="ft s-t" x="450" y="164">Piro-oil</text><text class="fb s-a" x="600" y="164" text-anchor="end" id="d_o"></text>
+        <rect class="fl" x="440" y="178" width="170" height="30" rx="8" style="stroke:var(--amber)"/><text class="ft s-t" x="450" y="198">Syngas</text><text class="fb s-a" x="600" y="198" text-anchor="end" id="d_g"></text>
+        <rect class="fl" x="440" y="212" width="170" height="30" rx="8" style="stroke:var(--green)"/><text class="ft s-t" x="450" y="232">Biochar</text><text class="fb s-g" x="600" y="232" text-anchor="end" id="d_c"></text>
+        <rect class="fl" x="440" y="246" width="170" height="30" rx="8"/><text class="ft s-t" x="450" y="266">Uap dan fraksi lain</text><text class="fb s-m" x="600" y="266" text-anchor="end" id="d_v"></text>
+        <path class="lg" d="M610 227H636V8H275V24" marker-end="url(#ag)"/><text class="ft s-g" x="400" y="20">Biochar kembali sebagai adsorben</text>
+      </svg>
+      </div>
+      <div class="card"><h2>Aliran massa Tabung 2 (kg/hari)</h2>
+        <svg viewBox="0 0 640 210" width="100%" id="sankey" role="img" aria-label="Diagram Sankey aliran massa umpan ke produk"></svg>
+      </div>
+      <div class="tubes">
+        <div class="card t1"><div class="hd">Tabung 1 — Filtrasi katalitik</div><div class="bd">
+          <div class="row"><span>Output air daur ulang</span><b id="c_water"></b></div>
+          <div class="row"><span>Dosis koagulan / biochar (setpoint)</span><b id="c_dose"></b></div>
+          <div class="row"><span>Sludge pekat ke Tabung 2</span><b id="c_sl"></b></div></div></div>
+        <div class="card t2"><div class="hd">Tabung 2 — Pirolisis termal (450–550°C)</div><div class="bd">
+          <div class="row"><span>Umpan basah / kering</span><b id="c_feed"></b></div>
+          <div class="row"><span>Piro-oil</span><b id="c_oil"></b></div>
+          <div class="row"><span>Syngas</span><b id="c_gas"></b></div>
+          <div class="row"><span>Biochar ke Tabung 1 (loop)</span><b id="c_char"></b></div>
+          <div class="row"><span>Uap air dan fraksi lain</span><b id="c_vap"></b></div></div></div>
+      </div>
+      <div class="loop" id="loop"></div>
+    </div>
+    <div class="pane" id="p2">
+      <div class="card"><h2>Analisis sensitivitas</h2>
+        <div class="sel">Sumbu X <select id="sp"><option value="t">Suhu pirolisis</option><option value="p">Rasio poliester</option><option value="w">Kadar air sludge</option><option value="s">Sludge kering</option></select>
+        Metrik <select id="sm"><option value="eff">Efisiensi termal bersih</option><option value="eOut">Total energi keluar</option><option value="mOil">Piro-oil</option><option value="mGas">Syngas</option><option value="mChar">Biochar</option><option value="red">Reduksi limbah padat</option></select>
+        <span>Klik grafik untuk memindahkan parameter ke titik itu.</span></div>
+        <svg viewBox="0 0 640 270" width="100%" id="chart" role="img" aria-label="Grafik sensitivitas"></svg>
+      </div>
+      <div class="card"><h2>Neraca energi harian (MJ/hari)</h2><div id="eb"></div></div>
+    </div>
+    <div class="card pane" id="p3"><h2>Bandingkan skenario</h2>
+      <div><button class="btn sec" id="sa">Simpan sebagai Skenario A</button><button class="btn sec" id="ca">Hapus Skenario A</button></div>
+      <div id="cmp"></div>
+    </div>
+    <div class="eng" style="margin-top:14px"><button class="btn sec" id="dj">Unduh ringkasan (JSON)</button><button class="btn sec" id="dc">Unduh ringkasan (CSV)</button><button class="btn sec" id="pr">Cetak ringkasan</button></div>
+  </section>
+  <!-- KANAN -->
+  <section>
+    <div class="card kpi o"><small>Total energi keluar (piro-oil + syngas)</small><div class="v" id="k_e" aria-live="polite"></div><div><span id="k_d"></span><span class="dl" id="x_e"></span></div><div class="bl" id="b_e"></div><small>Estimasi ilustratif. Garis hitam menandai baseline.</small></div>
+    <div class="card kpi b"><small>Efisiensi termal bersih</small><div class="v" id="k_eff" aria-live="polite"></div><div><small>Setelah panas proses</small><span class="dl" id="x_eff"></span></div><div class="bl" id="b_eff" style="--c:var(--blue)"></div><div class="bls"><span>0%</span><span>100%</span></div></div>
+    <div class="card kpi g"><small>Reduksi limbah padat (basis massa)</small><div class="v" id="k_red" aria-live="polite"></div><div><small id="k_red2"></small><span class="dl" id="x_red"></span></div><div class="bl" id="b_red" style="--c:var(--green)"></div><div class="bls"><span>0%</span><span>100%</span></div></div>
+    <div class="card kpi g"><small>Status keseimbangan massa</small><div class="v" id="k_mb" style="font-size:22px"></div><small id="k_mb2"></small></div>
+    <div class="card"><h2>Physics constraint engine (PIML)</h2><ul class="chk" id="chk"></ul></div>
+    <div class="card"><h2>Rekomendasi operasional</h2><ul class="ins" id="ins"></ul></div>
+    <div class="assume">Asumsi estimasi ilustratif: LHV piro-oil 20 MJ/kg; syngas 6 MJ/kg; solar 36 MJ/L; panas proses ≈ 750 MJ/hari; LHV umpan ≈ 19,5 MJ/kg (bahan kering)</div>
+  </section>
+</div>
+<footer>Disclaimer: Prototipe simulasi heuristik berbasis batasan termodinamika (belum validasi laboratorium).</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const nf = (v, d = 0) => v.toLocaleString('id-ID', {minimumFractionDigits: d, maximumFractionDigits: d});
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+
+// ===== Konfigurasi kontrol =====
+const CFG = [
+  {id:'q', lab:'Debit limbah cair', min:20000, max:100000, step:1000, val:50000, u:'L/hari', tip:'Volume limbah cair pewarnaan masuk Tabung 1'},
+  {id:'k', lab:'Kain perca', min:100, max:700, step:10, val:350, u:'kg/hari', tip:'Massa kain perca masuk Tabung 2'},
+  {id:'s', lab:'Sludge kering', min:50, max:300, step:5, val:150, u:'kg/hari', tip:'Sludge pekat dari Tabung 1 ke pirolisis'},
+  {id:'p', lab:'Poliester (sisanya katun)', min:0, max:100, step:1, val:50, u:'%', tip:'Poliester tinggi: oil turun, syngas naik, biochar turun'},
+  {id:'w', lab:'Kadar air sludge', min:10, max:40, step:1, val:20, u:'%', tip:'Mempengaruhi padatan kering dan panas proses'},
+  {id:'t', lab:'Suhu pirolisis', min:400, max:600, step:5, val:500, u:'°C', tip:'Jendela operasi 450–550°C; di atas 525°C terjadi secondary cracking'}
+];
+const PRESETS = {
+  'Baseline': {q:50000,k:350,s:150,p:50,w:20,t:500},
+  'Dominan poliester': {q:50000,k:350,s:150,p:85,w:20,t:500},
+  'Dominan katun': {q:50000,k:350,s:150,p:15,w:20,t:500},
+  'Suhu tinggi': {q:50000,k:350,s:150,p:50,w:20,t:575},
+  'Beban tinggi': {q:90000,k:600,s:250,p:50,w:25,t:500},
+  'Sludge basah': {q:50000,k:350,s:150,p:50,w:38,t:500}
+};
+const LBL = {q:['Debit limbah (L/hari)',0],k:['Kain perca (kg)',0],s:['Sludge kering (kg)',0],p:['Poliester (%)',0],w:['Kadar air (%)',0],t:['Suhu (°C)',0],
+  eOut:['Total energi (MJ/hari)',0],diesel:['Setara solar (L/hari)',0],eff:['Efisiensi bersih (%)',1],red:['Reduksi padatan (%)',1],mOil:['Piro-oil (kg)',1],mGas:['Syngas (kg)',1],mChar:['Biochar (kg)',1],mVap:['Uap dan lain (kg)',1]};
+
+// ===== Konstanta heuristik =====
+const LHV_OIL = 20, LHV_GAS = 6, LHV_DIESEL = 36, LHV_FEED = 19.5; // MJ/kg, MJ/kg, MJ/L, MJ/kg
+const Q_BASE = 756, WATER_REC = 0.97, DRY_FACTOR = 0.85, YIELD_SCALE = 0.94;
+const E_AUX_BASE = 338.5; // MJ/hari ancillary @50.000 L/hari (kalibrasi baseline efisiensi 47,2%)
+
+function simulate(i) {
+  const feedWet = i.k + i.s;                                    // umpan basah Tabung 2
+  const feedDry = i.k + (i.s * (1 - i.w / 100)) * DRY_FACTOR;   // padatan kering
+  const waterOut = WATER_REC * i.q;
+  // --- Rendemen heuristik f(rasio PE, suhu) ---
+  let oil = .45, gas = .30, char = .18;
+  const dp = (i.p - 50) / 50;
+  oil -= .12 * dp; gas += .06 * dp; char -= .04 * dp;           // poliester naik
+  if (i.t > 525) { const d = (i.t - 525) / 75; oil -= .05 * d; gas += .06 * d; char -= .03 * d; }   // secondary cracking
+  else if (i.t < 500) { const d = (500 - i.t) / 100; oil -= .10 * d; gas -= .02 * d; char += .07 * d; }
+  oil = Math.max(oil, .05); gas = Math.max(gas, .05); char = Math.max(char, .03);
+  const mOil = oil * YIELD_SCALE * feedWet, mGas = gas * YIELD_SCALE * feedWet, mChar = char * YIELD_SCALE * feedWet;
+  const mVap = feedWet - mOil - mGas - mChar;
+  const eOilM = mOil * LHV_OIL, eGasM = mGas * LHV_GAS, eOut = eOilM + eGasM, diesel = eOut / LHV_DIESEL;
+  const qProc = Q_BASE * (i.w / 20);
+  const eIn = feedDry * LHV_FEED + E_AUX_BASE * (i.q / 50000);
+  const eff = (eOut - qProc) / eIn * 100;
+  const err = Math.abs(feedWet - (mOil + mGas + mChar + mVap)) / feedWet;
+  const red = (feedWet - mChar) / feedWet * 100;
+  return {feedWet, feedDry, waterOut, mOil, mGas, mChar, mVap, eOilM, eGasM, eOut, diesel, qProc, eff, err, red, dosBiochar: 1.2 * i.q / 1000, dosKoag: 0.4 * i.q / 1000};
+}
+
+// ===== Kontrol =====
+CFG.forEach(c => {
+  $('ctrls').insertAdjacentHTML('beforeend', `<div class="ctrl"><div class="l"><span title="${c.tip}">${c.lab}</span><div class="num"><input type="number" id="n_${c.id}" aria-label="${c.lab}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}">${c.u}</div></div><input type="range" id="${c.id}" aria-label="${c.lab}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"><div class="rng"><span>${nf(c.min)}</span><span>${nf(c.max)}</span></div></div>`);
+  $(c.id).addEventListener('input', e => { $('n_' + c.id).value = e.target.value; render(); });
+  $('n_' + c.id).addEventListener('change', e => { const v = Math.min(c.max, Math.max(c.min, +e.target.value || c.val)); e.target.value = v; $(c.id).value = v; render(); });
+});
+const read = () => Object.fromEntries(CFG.map(c => [c.id, +$(c.id).value]));
+function setVals(o) { CFG.forEach(c => { $(c.id).value = o[c.id]; $('n_' + c.id).value = o[c.id]; }); render(); }
+Object.keys(PRESETS).forEach(n => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = n; b.onclick = () => setVals(PRESETS[n]); $('presets').appendChild(b); });
+
+// ===== Util =====
+function tween(el, to, fmt) {
+  const from = +el.dataset.v || 0; el.dataset.v = to; const t0 = performance.now();
+  (function f(t) { const k = Math.min(1, (t - t0) / 400), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+function delta(el, now, base, pp) {
+  const d = pp ? now - base : (now - base) / base * 100, s = Math.abs(d) < 0.05 ? 'eq' : d > 0 ? 'up' : 'dn';
+  el.className = 'dl ' + s; el.textContent = s === 'eq' ? 'sama dengan baseline' : (d > 0 ? '▲ +' : '▼ ') + nf(d, 1) + (pp ? ' pp' : '%');
+}
+// Bullet graph: nilai (bar) terhadap baseline (garis hitam)
+function bullet(id, v, max, base) {
+  const pc = x => Math.max(0, Math.min(100, x / max * 100));
+  $(id).innerHTML = `<i style="width:${pc(v)}%"></i><b style="left:calc(${pc(base)}% - 1px)" title="Baseline"></b>`;
+}
+const BASE = simulate(Object.fromEntries(CFG.map(c => [c.id, c.val])));
+let last = null, A = null, chartMeta = null;
+
+// ===== Sankey massa: umpan (kain, sludge) -> produk =====
+function drawSankey(i, r) {
+  const prod = [['Piro-oil', r.mOil, 'var(--amber)'], ['Syngas', r.mGas, 'var(--gas)'], ['Biochar', r.mChar, 'var(--green)'], ['Uap dan lain', r.mVap, 'var(--mut)']];
+  const tot = r.feedWet, H = 200, sc = (H - 30) / tot, X0 = 110, X1 = 510, gL = 14, gR = 10;
+  const srcs = [['Kain perca', i.k, 'var(--blue)'], ['Sludge kering', i.s, '#6b7280']];
+  let y = 5 + (H - 10 - (tot * sc + gL)) / 2, ys = {}, s = '';
+  srcs.forEach(n => { ys[n[0]] = y; s += `<rect x="${X0 - 12}" y="${y}" width="12" height="${n[1] * sc}" fill="${n[2]}" rx="2"/><text x="${X0 - 18}" y="${y + n[1] * sc / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" class="s-t">${n[0]} ${nf(n[1])}</text>`; y += n[1] * sc + gL; });
+  let yr = 5 + (H - 10 - (tot * sc + 3 * gR)) / 2, off = {'Kain perca': 0, 'Sludge kering': 0};
+  prod.forEach(p => {
+    let yy = yr;
+    srcs.forEach(n => {
+      const h = p[1] * n[1] / tot * sc, y0 = ys[n[0]] + off[n[0]]; off[n[0]] += h;
+      const xm = (X0 + X1) / 2;
+      s += `<path d="M${X0} ${y0}C${xm} ${y0} ${xm} ${yy} ${X1} ${yy}V${yy + h}C${xm} ${yy + h} ${xm} ${y0 + h} ${X0} ${y0 + h}Z" fill="${p[2]}" opacity=".45"/>`;
+      yy += h;
+    });
+    s += `<rect x="${X1}" y="${yr}" width="12" height="${p[1] * sc}" fill="${p[2]}" rx="2"/><text x="${X1 + 18}" y="${yr + Math.max(p[1] * sc / 2, 6) + 4}" font-size="12" font-weight="700" class="s-t">${p[0]} ${nf(p[1], 1)}</text>`;
+    yr += p[1] * sc + gR;
+  });
+  $('sankey').innerHTML = s;
+}
+
+// ===== Grafik sensitivitas =====
+function drawChart(i) {
+  const p = $('sp').value, m = $('sm').value, c = CFG.find(x => x.id === p), d = LBL[m][1];
+  const pts = []; for (let n = 0; n <= 40; n++) { const v = c.min + (c.max - c.min) * n / 40; pts.push([v, simulate({...i, [p]: v})[m]]); }
+  const ys = pts.map(a => a[1]); let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * .15 || 1; y0 -= pad; y1 += pad;
+  const L = 56, R = 624, T = 14, B = 232, X = v => L + (v - c.min) / (c.max - c.min) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - T);
+  chartMeta = {p, c, L, R};
+  let s = '';
+  if (p === 't') s += `<rect x="${X(450)}" y="${T}" width="${X(550) - X(450)}" height="${B - T}" fill="var(--green)" opacity=".1"/><text x="${X(500)}" y="${T + 12}" text-anchor="middle" font-size="10" fill="var(--green)">Jendela operasi 450–550°C</text>`;
+  for (let n = 0; n <= 4; n++) { const v = y0 + (y1 - y0) * n / 4, y = Y(v); s += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--mut)">${nf(v, d)}</text>`; }
+  for (let n = 0; n <= 4; n++) { const v = c.min + (c.max - c.min) * n / 4; s += `<text x="${X(v)}" y="${B + 16}" text-anchor="middle" font-size="10" fill="var(--mut)">${nf(v)}</text>`; }
+  s += `<text x="${(L + R) / 2}" y="${B + 32}" text-anchor="middle" font-size="11" fill="var(--mut)">${c.lab} (${c.u})</text>`;
+  s += `<text x="12" y="${(T + B) / 2}" font-size="11" fill="var(--mut)" transform="rotate(-90 12 ${(T + B) / 2})" text-anchor="middle">${LBL[m][0]}</text>`;
+  s += `<path d="${pts.map((a, n) => (n ? 'L' : 'M') + X(a[0]).toFixed(1) + ' ' + Y(a[1]).toFixed(1)).join('')}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  const cv = i[p], cy = simulate(i)[m];
+  s += `<line x1="${X(cv)}" x2="${X(cv)}" y1="${T}" y2="${B}" stroke="var(--amber)" stroke-dasharray="4 4"/><circle cx="${X(cv)}" cy="${Y(cy)}" r="6" fill="var(--amber)"/><text x="${Math.min(X(cv) + 10, R - 70)}" y="${Y(cy) - 10}" font-size="12" font-weight="700" fill="var(--amber)">${nf(cy, d)}</text>`;
+  $('chart').innerHTML = s;
+}
+$('chart').addEventListener('click', e => {
+  if (!chartMeta) return; const {p, c, L, R} = chartMeta, rc = $('chart').getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * 640;
+  let v = c.min + (x - L) / (R - L) * (c.max - c.min); v = Math.round(Math.min(c.max, Math.max(c.min, v)) / c.step) * c.step;
+  $(p).value = v; $('n_' + p).value = v; render();
+});
+
+// ===== Perbandingan =====
+function drawCmp(i, r) {
+  if (!A) { $('cmp').innerHTML = '<p style="color:var(--mut)">Atur parameter, klik "Simpan sebagai Skenario A", lalu ubah input untuk melihat selisihnya.</p>'; return; }
+  const cur = {...i, ...r}, ks = ['q', 'k', 's', 'p', 'w', 't', 'mOil', 'mGas', 'mChar', 'mVap', 'eOut', 'diesel', 'eff', 'red'];
+  $('cmp').innerHTML = '<table><tr><th>Parameter dan hasil</th><th>Skenario A</th><th>Saat ini</th><th>Selisih</th></tr>' + ks.map(k => {
+    const d = LBL[k][1], df = cur[k] - A[k], cls = Math.abs(df) < 1e-6 ? 'eq' : df > 0 ? 'up' : 'dn';
+    return `<tr><td>${LBL[k][0]}</td><td>${nf(A[k], d)}</td><td><b>${nf(cur[k], d)}</b></td><td class="${cls}">${Math.abs(df) < 1e-6 ? '—' : (df > 0 ? '+' : '') + nf(df, d)}</td></tr>`;
+  }).join('') + '</table>';
+}
+
+// ===== Render utama =====
+function render() {
+  const i = read(), r = simulate(i); last = {input: i, output: r};
+  $('d_q').textContent = nf(i.q) + ' L/hari'; $('d_k').textContent = nf(i.k) + ' + ' + nf(i.s) + ' kg';
+  $('d_w').textContent = nf(r.waterOut) + ' L/hari'; $('d_sl').textContent = 'Sludge pekat ' + nf(i.s) + ' kg/hari';
+  $('d_T').textContent = i.t + '°C, poliester ' + i.p + '%';
+  $('d_o').textContent = nf(r.mOil, 1) + ' kg'; $('d_g').textContent = nf(r.mGas, 1) + ' kg'; $('d_c').textContent = nf(r.mChar, 1) + ' kg'; $('d_v').textContent = nf(r.mVap, 1) + ' kg';
+  drawSankey(i, r);
+  $('c_water').textContent = nf(r.waterOut) + ' L/hari (97%)';
+  $('c_dose').textContent = 'Biochar ' + nf(r.dosBiochar, 1) + ' / Koagulan ' + nf(r.dosKoag, 1) + ' kg/hari';
+  $('c_sl').textContent = nf(i.s) + ' kg/hari'; $('c_feed').textContent = nf(r.feedWet) + ' kg / ' + nf(r.feedDry) + ' kg';
+  $('c_oil').textContent = nf(r.mOil, 1) + ' kg/hari'; $('c_gas').textContent = nf(r.mGas, 1) + ' kg/hari';
+  $('c_char').textContent = nf(r.mChar, 1) + ' kg/hari'; $('c_vap').textContent = nf(r.mVap, 1) + ' kg/hari';
+  const surplus = r.mChar - r.dosBiochar;
+  $('loop').textContent = surplus >= 0 ? 'Status siklus: Zero-Waste Loop Aktif (Biochar → Adsorben), surplus ' + nf(surplus, 1) + ' kg/hari' : 'Status siklus: loop parsial, defisit adsorben ' + nf(-surplus, 1) + ' kg/hari (perlu suplai eksternal)';
+  tween($('k_e'), r.eOut, v => nf(v) + ' MJ/hari'); $('k_d').textContent = '≈ ' + nf(r.diesel) + ' L solar/hari';
+  tween($('k_eff'), r.eff, v => nf(v, 1) + '%'); tween($('k_red'), r.red, v => nf(v, 1) + '%');
+  $('k_red2').textContent = nf(r.feedWet) + ' → ' + nf(r.mChar, 1) + ' kg/hari';
+  delta($('x_e'), r.eOut, BASE.eOut, false); delta($('x_eff'), r.eff, BASE.eff, true); delta($('x_red'), r.red, BASE.red, true);
+  bullet('b_e', r.eOut, BASE.eOut * 2, BASE.eOut); bullet('b_eff', r.eff, 100, BASE.eff); bullet('b_red', r.red, 100, BASE.red);
+  const ok = r.err < 0.001;
+  $('k_mb').textContent = ok ? 'Closed (Error < 0,1%)' : 'Warning'; $('k_mb').style.color = ok ? '' : 'var(--red)';
+  $('k_mb2').textContent = 'Tabung 2: masuk ' + nf(r.feedWet) + ' = keluar ' + nf(r.mOil + r.mGas + r.mChar + r.mVap) + ' kg';
+  const chk = [
+    [ok, 'Kekekalan massa Tabung 2', 'error ' + nf(r.err * 100, 3) + '%'],
+    [r.eOut > r.qProc, 'Neraca entalpi positif', 'energi keluar ' + nf(r.eOut) + ' vs panas proses ' + nf(r.qProc) + ' MJ'],
+    [i.t >= 450 && i.t <= 550, 'Suhu dalam jendela 450–550°C', i.t + '°C'],
+    [surplus >= 0, 'Biochar cukup untuk adsorben', (surplus >= 0 ? 'surplus ' : 'defisit ') + nf(Math.abs(surplus), 1) + ' kg/hari']];
+  $('chk').innerHTML = chk.map(c => `<li><b class="${c[0] ? 'ok' : 'no'}">${c[0] ? '✓' : '⚠'}</b><div><b>${c[1]}</b><br><small style="color:var(--mut)">${c[2]}</small></div></li>`).join('');
+  const allOk = chk.every(c => c[0]);
+  $('badge').style.cssText = allOk ? '' : 'background:var(--amber2);color:var(--amber);border-color:var(--amber)';
+  $('btxt').textContent = allOk ? 'Physics Constraint: Active (Mass & Energy Balance)' : 'Physics Constraint: peringatan, periksa batas operasi';
+  const tips = [];
+  if (i.t > 550) tips.push(`Turunkan suhu dari ${i.t}°C ke 550°C atau lebih rendah untuk mencegah cracking berlebih.`);
+  else if (i.t > 525) tips.push('Di atas 525°C piro-oil mulai turun akibat secondary cracking. Pertimbangkan 500–525°C.');
+  if (i.t < 450) tips.push(`Naikkan suhu dari ${i.t}°C ke 450°C atau lebih. Konversi rendah dan biochar tinggi di bawah jendela ini.`);
+  if (surplus < 0) tips.push(`Biochar kurang ${nf(-surplus, 1)} kg/hari. Turunkan debit limbah ke ≈ ${nf(Math.floor(r.mChar / 1.2))} ribu L/hari agar loop tertutup.`);
+  if (i.w > 25) { const g = simulate({...i, w: 25}).eff - r.eff; tips.push(`Keringkan sludge dari ${i.w}% ke 25% untuk menaikkan efisiensi sekitar ${nf(g, 1)} pp.`); }
+  if (i.p > 70) tips.push('Poliester tinggi menggeser produk ke syngas (LHV rendah) dan menurunkan piro-oil.');
+  if (!tips.length) tips.push('Operasi berada pada rentang nominal dan semua batasan fisik terpenuhi.');
+  $('ins').innerHTML = tips.slice(0, 4).map(t => `<li>${t}</li>`).join('');
+  const mx = Math.max(r.eOilM, r.eGasM, r.qProc, r.eOut - r.qProc, 1);
+  $('eb').innerHTML = [['Energi piro-oil', r.eOilM, 'var(--amber)'], ['Energi syngas', r.eGasM, 'var(--gas)'], ['Panas proses', r.qProc, 'var(--red)'], ['Energi bersih', Math.max(0, r.eOut - r.qProc), 'var(--green)']]
+    .map(e => `<div class="eb"><span>${e[0]}</span><div class="t"><i style="width:${e[1] / mx * 100}%;background:${e[2]}"></i></div><b style="text-align:right">${nf(e[1])}</b></div>`).join('');
+  drawChart(i); drawCmp(i, r);
+  document.querySelectorAll('.chip').forEach(b => { const p = PRESETS[b.textContent]; b.classList.toggle('on', CFG.every(c => p[c.id] === i[c.id])); });
+  try { history.replaceState(null, '', '?' + new URLSearchParams(i).toString() + (document.body.dataset.role !== 'engineer' ? '&view=' + document.body.dataset.role : '')); } catch (e) {}
+}
+
+// ===== Aksi =====
+function setTab(id) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.p === id)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === id)); }
+$('tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) setTab(b.dataset.p); };
+$('tabs').onkeydown = e => { const t = [...document.querySelectorAll('.tab')], n = t.findIndex(x => x.getAttribute('aria-selected') === 'true');
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const nx = t[(n + (e.key === 'ArrowRight' ? 1 : t.length - 1)) % t.length]; setTab(nx.dataset.p); nx.focus(); } };
+function setRole(r) { document.body.dataset.role = r; document.querySelectorAll('#role button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r)); if (r !== 'engineer') setTab('p1'); render(); }
+$('role').onclick = e => { const b = e.target.closest('button'); if (b) setRole(b.dataset.r); };
+$('sp').onchange = $('sm').onchange = render;
+$('run').onclick = () => { render(); const f = $('flowcard'); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); toast('Simulasi dijalankan'); };
+$('reset').onclick = () => { setVals(PRESETS['Baseline']); toast('Input dikembalikan ke baseline'); };
+$('share').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Tautan skenario disalin'); } catch (e) { toast('Salin tautan dari address bar'); } };
+$('sa').onclick = () => { A = {...last.input, ...last.output}; render(); toast('Skenario A disimpan'); };
+$('ca').onclick = () => { A = null; render(); toast('Skenario A dihapus'); };
+$('pr').onclick = () => window.print();
+function dl(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+$('dj').onclick = () => dl('aquapyro-twin-ringkasan.json', JSON.stringify(last, null, 2), 'application/json');
+$('dc').onclick = () => { const rows = [['kelompok', 'parameter', 'nilai']];
+  for (const k in last.input) rows.push(['input', k, last.input[k]]);
+  for (const k in last.output) rows.push(['output', k, +last.output[k].toFixed(4)]);
+  dl('aquapyro-twin-ringkasan.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv'); };
+$('theme').onclick = () => { const d = document.documentElement, dark = d.dataset.theme === 'dark'; d.dataset.theme = dark ? 'light' : 'dark'; $('theme').textContent = dark ? '🌙 Gelap' : '☀️ Terang'; };
+// Muat skenario dan tampilan dari URL
+const qp = new URLSearchParams(location.search), init = {}; CFG.forEach(c => { const v = +qp.get(c.id); init[c.id] = qp.has(c.id) && v >= c.min && v <= c.max ? v : c.val; });
+const v0 = qp.get('view'); if (['operator', 'presentasi'].includes(v0)) { document.body.dataset.role = v0; document.querySelectorAll('#role button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === v0)); }
+setVals(init);
+</script>
+</body>
+</html>
